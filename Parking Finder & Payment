@@ -1,0 +1,139 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(ParkingApp());
+
+class ParkingApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Parking Finder & Payment',
+      theme: ThemeData(primarySwatch: Colors.blue),
+      home: SearchScreen(),
+    );
+  }
+}
+
+class SearchScreen extends StatefulWidget {
+  @override
+  _SearchScreenState createState() => _SearchScreenState();
+}
+
+class _SearchScreenState extends State<SearchScreen> {
+  String searchQuery = '';
+
+  final List<Map<String, String>> parkingLots = [
+    {'name': 'Central Park', 'address': '123 Main St'},
+    {'name': 'Downtown Garage', 'address': '456 Elm St'},
+    {'name': 'City Mall Parking', 'address': '789 Pine St'},
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final filteredLots = parkingLots.where((lot) {
+      final nameLower = lot['name']!.toLowerCase();
+      final queryLower = searchQuery.toLowerCase();
+      return nameLower.contains(queryLower);
+    }).toList();
+
+    return Scaffold(
+      appBar: AppBar(title: Text('Find Parking Lots')),
+      body: Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.all(8.0),
+            child: TextField(
+              decoration: InputDecoration(
+                labelText: 'Search by name',
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.search),
+              ),
+              onChanged: (value) {
+                setState(() {
+                  searchQuery = value;
+                });
+              },
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: filteredLots.length,
+              itemBuilder: (context, index) {
+                final lot = filteredLots[index];
+                return ListTile(
+                  title: Text(lot['name']!),
+                  subtitle: Text(lot['address']!),
+                  trailing: Icon(Icons.arrow_forward),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => PaymentScreen(
+                          parkingLotName: lot['name']!,
+                        ),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class PaymentScreen extends StatelessWidget {
+  final String parkingLotName;
+
+  PaymentScreen({required this.parkingLotName});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Pay for Parking')),
+      body: Padding(
+        padding: EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            Text(
+              'Parking Lot: $parkingLotName',
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            ),
+            SizedBox(height: 20),
+            Text(
+              'Parking Duration: 2 hours',
+              style: TextStyle(fontSize: 18),
+            ),
+            SizedBox(height: 20),
+            Text(
+              'Total Price: \$10',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            ),
+            SizedBox(height: 40),
+            ElevatedButton(
+              child: Text('Proceed to Payment'),
+              onPressed: () {
+                showDialog(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    title: Text('Payment Successful'),
+                    content: Text('Your parking payment has been processed.'),
+                    actions: [
+                      TextButton(
+                        onPressed: () {
+                          Navigator.popUntil(context, (route) => route.isFirst);
+                        },
+                        child: Text('OK'),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
